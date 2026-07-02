@@ -1,0 +1,52 @@
+[
+  {
+    "rep_index": 1,
+    "peak_value_deg": 146.0,
+    "rom_score": 100.0,
+    "smoothness_score": 46.8,
+    "tempo_sym_score": 11.4,
+    "compensation_score": 0.0,
+    "composite_score": 49.0,
+    "duration_s": 23.52
+  },
+  {
+    "rep_index": 2,
+    "peak_value_deg": 159.6,
+    "rom_score": 100.0,
+    "smoothness_score": 88.8,
+    "tempo_sym_score": 66.5,
+    "compensation_score": 0.0,
+    "composite_score": 70.5,
+    "duration_s": 11.46
+  },
+  {
+    "rep_index": 3,
+    "peak_value_deg": 168.7,
+    "rom_score": 100.0,
+    "smoothness_score": 89.2,
+    "tempo_sym_score": 61.0,
+    "compensation_score": 0.7,
+    "composite_score": 69.6,
+    "duration_s": 9.78
+  },
+  {
+    "rep_index": 4,
+    "peak_value_deg": 128.4,
+    "rom_score": 100.0,
+    "smoothness_score": 54.0,
+    "tempo_sym_score": 87.4,
+    "compensation_score": 7.3,
+    "composite_score": 67.4,
+    "duration_s": 15.18
+  },
+  {
+    "rep_index": 5,
+    "peak_value_deg": 168.0,
+    "rom_score": 100.0,
+    "smoothness_score": 87.6,
+    "tempo_sym_score": 83.2,
+    "compensation_score": 0.0,
+    "composite_score": 73.6,
+    "duration_s": 11.13
+  }
+]
