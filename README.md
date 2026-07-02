@@ -29,13 +29,13 @@ Built for **CS6651 – Recent Topics in IoT-Based Sensing**, Indian Institute of
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 Post-operative rehabilitation for shoulder, elbow, and wrist injuries typically runs for months, and almost all of that time is spent at home, unsupervised, between clinic visits. Clinicians rely on goniometers and observational scoring during in-person appointments, but they have essentially no visibility into whether a patient is actually doing the prescribed exercises correctly at home — full range of motion, under control, without quietly substituting a shoulder shrug for an elbow bend. That adherence gap is a well-documented problem in the rehabilitation literature, and it's exactly the kind of thing cheap, ubiquitous sensors are good at closing.
 
 The catch is that a joint angle is a *relative* quantity. Elbow flexion during a bicep curl only means something with respect to the upper arm — not with respect to gravity and magnetic north. A single wrist-worn IMU can't tell the difference between a patient rotating their forearm and a patient leaning their torso forward; both look like the same tilt to a lone sensor sitting in a world frame. That distinction — separating what the joint is doing from what the rest of the body is doing — became the central problem this project set out to solve, using two IMUs and closed-form quaternion algebra rather than a black box.
 
-## 🎯 Project Goals
+## Project Goals
 
 1. **Stream sensor-fused orientation** from two Arduino Nano 33 BLE Sense Rev2 nodes over BLE to a single Python host at an effective 15 Hz application rate, with offline CSV replay for repeatable development and demos.
 2. **Derive an orientation-invariant kinematic model** that separates elbow flexion/extension (the *swing* component) from forearm pronation/supination (the *twist* component) out of a single relative quaternion.
@@ -43,7 +43,7 @@ The catch is that a joint angle is a *relative* quantity. Elbow flexion during a
 4. **Design a four-pillar, clinically interpretable scoring rubric** — range of motion, jerk-based smoothness, tempo/symmetry, and a compensation penalty — that explains *why* a rep scored what it did, not just what the number was.
 5. **Quantitatively validate** the IMU-derived elbow angle against an independent, vision-based ground truth (MediaPipe Pose) and characterize the agreement with Bland–Altman analysis.
 
-## 🧩 The Solution — How We Solved It
+## The Solution — How We Solved It
 
 ### Why two sensors, not one
 A single wrist IMU measures orientation relative to gravity and magnetic north — not relative to the upper arm. A patient leaning their torso forward and a patient flexing their elbow look almost identical to a lone distal sensor. Adding a second IMU on the upper arm and computing the *relative* orientation
@@ -64,7 +64,7 @@ The clinical gold standard — Vicon/OptiTrack-style marker-based motion capture
 ### Getting the algebra actually right
 Two subtle bugs surfaced during development and are worth calling out, because they're the kind of thing that silently produces plausible-looking but wrong numbers. First, an early version of the N-pose reference formula in `main.py` didn't collapse to the identity quaternion at the calibration pose — it left a small residual rotation baked into every subsequent angle. Once the reference algebra was fixed (`ΔW = q_w,ref⁻¹ ⊗ q_u,ref ⊗ q_u⁻¹ ⊗ q_w`, collapsing to identity exactly at N-pose), both the ROM and the twist angle became physically meaningful. Second, in `accuracy_validation.py`, the overlap region between the IMU and video streams was originally computed *before* applying the cross-correlation lag shift, which let `np.interp` silently clamp out-of-range samples to a boundary value and corrupt the tail of the metrics. Recomputing the overlap window from the *shifted* IMU time axis fixed it. Both fixes are in this codebase; the comments documenting them are left in place deliberately.
 
-## ⚙️ How It Works
+## How It Works
 
 ### System Architecture
 
@@ -116,7 +116,7 @@ $$S = w_R S_{ROM} + w_S S_{smooth} + w_T S_{tempo} + w_C S_{comp}, \qquad (w_R, 
 
 **8. Live vs. offline — one kernel.** Live mode subscribes to both BLE peripherals, runs the N-pose calibration, and scores in real time. Offline mode (`--file`) replays a previously logged CSV through the identical scoring kernel — used for development, and for demos where BLE can't be trusted. Both paths produce numerically identical scores.
 
-## 📊 Results
+## Results
 
 ### Bicep Curl
 
@@ -173,7 +173,7 @@ A Pearson correlation above 0.96 means the *shape* of the motion is well capture
 
 The same bicep curl was performed upright facing the camera, rotated 90° relative to the camera, and leaning 30° forward; the same pronation/supination motion was performed with the arm at the side, at 90°, and overhead. In every case the relative-quaternion pipeline produced matching angle traces (peaks within a few degrees of each other) and matching four-pillar scores (within a few points out of 100) — confirming the central design goal: the score reflects the joint, not the patient's posture in the room.
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```
 imu-rehab-assessment/
@@ -206,7 +206,7 @@ imu-rehab-assessment/
 
 > **Note:** the Arduino firmware sketch referenced in `ble_receiver.py` (`NanoArm_IMU.ino` — on-device Madgwick fusion and the BLE GATT service) isn't part of this snapshot; this repository covers the host-side pipeline.
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Hardware
 - 2× Arduino Nano 33 BLE Sense **Rev2** (nRF52840 + BMI270 + BMM150)
@@ -245,7 +245,7 @@ python accuracy_validation.py --video path/to/session.mp4 \
 
 Each scored session writes three artefacts next to where it's run: a raw CSV log (quaternions + derived angle + phase), a per-repetition JSON score file, and a Matplotlib PNG of the relative-quaternion components and derived angle. `accuracy_validation.py` additionally exposes `--manual-lag-s` and `--imu-trim-start` for cases where automatic cross-correlation sync needs a hand. Run either script with `--help` for the complete flag list.
 
-## 🌍 Real-World Impact
+## Real-World Impact
 
 - **Closing the home-adherence gap.** The core clinical problem — no objective feedback once a patient leaves the clinic — is exactly what this system targets. Longitudinal CSV/JSON logs give a physiotherapist an audit trail of ROM, tempo, and compensation across weeks, not just a single in-clinic snapshot.
 - **Telehealth and low-resource settings.** A ~$30-per-node sensor pair and a laptop are a fraction of the cost and footprint of a clinical mocap rig, making objective kinematic feedback viable in rural clinics, home health, and other settings that could never justify a lab-grade system.
@@ -254,7 +254,7 @@ Each scored session writes three artefacts next to where it's run: a raw CSV log
 - **A cheaper reference for research and teaching.** Positioned next to commercial platforms like Xsens MVN or STT iSens, this system trades top-end sample rate and clinical certification for open, inspectable code at an order-of-magnitude lower cost — useful as a teaching platform or a first-pass research tool before committing to lab-grade hardware.
 - **Beyond rehab.** The same orientation-invariant, two-IMU pattern applies anywhere a joint angle needs to be measured independent of the wearer's global posture: sports biomechanics and coaching, ergonomics/RSI prevention in manual-labor and desk settings, and mobility or fall-risk screening in elderly care.
 
-## 🚧 Limitations & Future Work
+## Limitations & Future Work
 
 - **Consumer-grade drift.** The BMI270's ~1°/s zero-rate offset (plus thermal drift) accumulates over long sessions; the relative-quaternion formulation cancels most of it since both sensors drift similarly, but not all of it.
 - **Magnetometer sensitivity.** The BMM150 can be disturbed by ferromagnetic objects within tens of centimetres — laptops, steel furniture, even a shielded USB cable.
@@ -262,7 +262,7 @@ Each scored session writes three artefacts next to where it's run: a raw CSV log
 - **Per-session calibration.** Removing and re-strapping the sensors requires a fresh 10 s N-pose capture; soft-tissue artefact (skin sliding over bone during fast contractions) isn't modelled.
 - **Planned next steps:** clinical validation against goniometry and expert scoring with a physiotherapy department; extending the exercise library to shoulder flexion/abduction, internal/external rotation, and wrist radial/ulnar deviation with the same relative-quaternion kernel; a mobile front-end for patient-facing biofeedback and clinician-facing longitudinal dashboards.
 
-## 📚 References
+## References
 
 1. S. O. H. Madgwick, A. J. L. Harrison, R. Vaidyanathan, "Estimation of IMU and MARG orientation using a gradient descent algorithm," *ICORR*, 2011.
 2. J. Diebel, "Representing attitude: Euler angles, unit quaternions, and rotation vectors," Stanford Univ., Tech. Rep., 2006.
@@ -275,13 +275,13 @@ Each scored session writes three artefacts next to where it's run: a raw CSV log
 
 The full 18-entry reference list is in [`docs/CS6651_Project_Report.pdf`](docs/CS6651_Project_Report.pdf).
 
-## 👥 Authors
+## Authors
 
 - **Mourya Sai Sandeep** (EE22B045) — [GitHub](https://github.com/Sandeep271958) · [LinkedIn](https://www.linkedin.com/in/mourya-sai-sandeep-yanamadala-662549259)
 - **Jaya Vishnavi N** (CS22B021)
 
 Built for *CS6651 – Recent Topics in IoT-Based Sensing*, Indian Institute of Technology, Madras.
 
-## 📄 License
+## License
 
 Released under the [MIT License](LICENSE).
